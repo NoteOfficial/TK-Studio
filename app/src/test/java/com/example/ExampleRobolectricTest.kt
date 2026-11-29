@@ -79,7 +79,7 @@ class ExampleRobolectricTest {
         composeRule.onNodeWithTag("nav_project").performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("project_screen").assertIsDisplayed()
-        composeRule.waitUntil(timeoutMillis = 15_000) {
+        composeRule.waitUntil(timeoutMillis = 30_000) {
             composeRule.onAllNodesWithText("SmokeTestApp").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithTag("project_screen")

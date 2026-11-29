@@ -13,12 +13,11 @@
 
 এই Workflow ফাইলটি নিচের কাজগুলো ধাপে ধাপে সম্পন্ন করে:
 1. কোড চেকআউট করে (`actions/checkout@v4`)।
-2. **JDK 21 (Temurin)** এবং **Gradle 9.3.1** সেটআপ করে (কারণ রিপোজিটরিতে আলাদা `gradlew` নেই, তাই `gradle/actions/setup-gradle@v4` সরাসরি Gradle `9.3.1` ব্যবহার করে)।
-3. ট্র্যাক করা `debug.keystore.base64` থেকে অটোমেটিক `debug.keystore` পুনরুদ্ধার করে (না থাকলে)।
-4. পূর্ণ ইউনিট ও Robolectric টেস্ট চালায়: `gradle :app:testDebugUnitTest --stacktrace`।
-5. Kotlin কম্পাইলেশন যাচাই করে: `gradle :app:compileDebugKotlin --stacktrace`।
-6. Debug APK বিল্ড করে: `gradle :app:assembleDebug --stacktrace`।
-7. টেস্ট রিপোর্ট (`tk-studio-unit-test-reports`) এবং তৈরি হওয়া APK (`tk-studio-debug-apk`) GitHub Artifact হিসেবে আপলোড করে।
+2. **JDK 21 (Temurin)**, **Android SDK** (`android-actions/setup-android@v3` দিয়ে `platforms;android-36`, `platforms;android-36.1`, `build-tools;36.0.0` ও SDK লাইসেন্স), এবং **Gradle 9.3.1** সেটআপ করে (`gradle/actions/setup-gradle@v4`)।
+3. `.env.example` এবং `debug.keystore` নিরাপদভাবে নিশ্চিত করে (`debug.keystore.base64` ডিকোড করে, না থাকলে `keytool` দিয়ে স্বয়ংক্রিয়ভাবে `debug.keystore` তৈরি করে)।
+4. GitHub CI-বান্ধব মেমোরি (`-Xmx3g`, `workers.max=2`, `--no-configuration-cache`) ব্যবহার করে পূর্ণ ইউনিট ও Robolectric টেস্ট চালায় (`:app:testDebugUnitTest`)।
+5. Debug APK বিল্ড করে (`:app:assembleDebug`) এবং `apksigner` দিয়ে সিগনেচার যাচাই করে।
+6. টেস্ট রিপোর্ট (`tk-studio-unit-test-reports`) এবং তৈরি হওয়া APK (`tk-studio-debug-apk`) GitHub Artifact হিসেবে আপলোড করে।
 
 ---
 

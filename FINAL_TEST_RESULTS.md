@@ -23,30 +23,22 @@ All tests below were executed **after the final source/workflow edits** (`compil
 - **Command**: `compile_applet`
 - **Outcome**: **PASS** (`Build succeeded - the applet is compiled.`)
 
-### B. Full JVM Unit + Security Audit + Robolectric Compose Suite
-- **Command**: `gradle :app:testDebugUnitTest --rerun-tasks --console=plain`
-- **Outcome**: **PASS** (`BUILD SUCCESSFUL in 1m 24s`, 33 tasks executed)
+### B. Full JVM Unit + Security Audit + Robolectric Compose + Debug APK Build (Exact CI Flags)
+- **Command**: `gradle :app:testDebugUnitTest :app:assembleDebug --rerun-tasks "-Dorg.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" -Dorg.gradle.workers.max=2 --no-configuration-cache --stacktrace --console=plain`
+- **Outcome**: **PASS** (`BUILD SUCCESSFUL in 2m 54s`, 49 actionable tasks executed)
 
-| Test Suite | Passed | Failed | Skipped | Duration | Scope Covered |
-|---|---:|---:|---:|---|---|
-| `com.example.ExampleUnitTest` | **23** | 0 | 0 | `0.968s` | 7 Glow Themes & Cyber Blue dark/light tokens, 266 Tutorials, 5 Languages (`en`, `bn`, `zh`, `ar` RTL, `ur` RTL), Workflow YAML generator/validator, Utility tools, Secret redaction in logs, Build profiles, Web-to-APK wrapper codegen/limits, Native compatibility & confirmed manifest repair, Local Git init/commit/branch/stash/rebase/history/conflict checks, APK signature/cert inspection, KeyVault & PinVault crypto, File hash/scanner engines |
-| `com.example.AuditVerificationTest` | **6** | 0 | 0 | `0.11s` | `WorkspaceSecurityCore` (ZIP Slip block, 0-file ZIP rejection, confined create/rename/collision/self-descendant), `BackupRestoreCore` (2-phase staged restore + rollback preserving existing workspace & `.tkstudio_git`), `ApkToolRepository.inspectZipArchiveAlignment` (binary EOCD/CD/LFH 4-byte aligned vs unaligned `STORED` + `DEFLATED`), `LivePreviewSecurityCore` (synthetic HTTPS origin, MIME lookup, navigation & path confinement), `WebToApkWrapperEngine` + `NativeCompatibilityAnalyzer`, and `/.github/workflows/android-ci.yml` security/YAML/secret audit |
-| `com.example.ExampleRobolectricTest` | **3** | 0 | 0 | `24.215s` | `@Config(sdk = [36])` Android manifest identity (`TK Studio`, `com.tkofficial.tkstudio`, `0.6.8`), exact 5-tab bottom navigation + Profile brand header + Settings gear navigation + theme switching (`Neon Violet`), Project creation (`SmokeTestApp`) -> Project explorer -> Live Coding -> APK Tool tab flow |
+| Test Suite | Passed | Failed | Skipped | Scope Covered |
+|---|---:|---:|---:|---|
+| `com.example.ExampleUnitTest` | **23** | 0 | 0 | 7 Glow Themes & Cyber Blue dark/light tokens, 266 Tutorials, 5 Languages (`en`, `bn`, `zh`, `ar` RTL, `ur` RTL), Workflow YAML generator/validator, Utility tools, Secret redaction in logs, Build profiles, Web-to-APK wrapper codegen/limits, Native compatibility & confirmed manifest repair, Local Git init/commit/branch/stash/rebase/history/conflict checks, APK signature/cert inspection, KeyVault & PinVault crypto, File hash/scanner engines |
+| `com.example.AuditVerificationTest` | **6** | 0 | 0 | `WorkspaceSecurityCore` (ZIP Slip block, 0-file ZIP rejection, confined create/rename/collision/self-descendant), `BackupRestoreCore` (2-phase staged restore + rollback preserving existing workspace & `.tkstudio_git`), `ApkToolRepository.inspectZipArchiveAlignment` (binary EOCD/CD/LFH 4-byte aligned vs unaligned `STORED` + `DEFLATED`), `LivePreviewSecurityCore` (synthetic HTTPS origin, MIME lookup, navigation & path confinement), `WebToApkWrapperEngine` + `NativeCompatibilityAnalyzer`, and `/.github/workflows/android-ci.yml` security/YAML/secret audit |
+| `com.example.ExampleRobolectricTest` | **3** | 0 | 0 | `@Config(sdk = [36])` Android manifest identity (`TK Studio`, `com.tkofficial.tkstudio`, `0.6.8`), exact 5-tab bottom navigation + Profile brand header + Settings gear navigation + theme switching (`Neon Violet`), Project creation (`SmokeTestApp`) -> Project explorer -> Live Coding -> APK Tool tab flow (`30_000` ms CI-safe wait) |
 
-### C. Kotlin Compilation & Debug APK Assembly
-- **Command**: `gradle :app:compileDebugKotlin :app:assembleDebug --console=plain`
-- **Outcome**: **PASS** (`BUILD SUCCESSFUL in 31s`)
-
-### D. Debug APK Binary Artifact Verification
-- **Artifacts Verified (byte-identical)**:
-  - `app/build/outputs/apk/debug/app-debug.apk`
-  - `.build-outputs/app-debug.apk`
-- **File Size**: `20,862,486` bytes (~19.90 MB)
-- **SHA-256**: `0de3278681a73f066733d52012ffe1e8b1e0a602a36161290ec5ff8e00877111`
-- **APK Archive Inspection**: `157` entries, valid `AndroidManifest.xml`, `classes.dex`..`classes8.dex` (8 DEX files), `APK Sig Block 42` present
+### C. Debug APK Binary Artifact Verification
+- **Artifact Verified**: `app/build/outputs/apk/debug/app-debug.apk`
+- **File Size**: `20,610,125` bytes (~19.66 MB)
+- **SHA-256**: `efdcea9052eaa5a0112d679a2856eb829c29d91d45770105d9459f0510081bb3`
 - **Signature Verification** (`/opt/android/sdk/build-tools/36.0.0/apksigner verify --verbose app/build/outputs/apk/debug/app-debug.apk`):
-  - **Exit Code**: `0` (**PASS**)
-  - **Details**: `Verifies`, `Verified using v2 scheme (APK Signature Scheme v2): true`, `Number of signers: 1`
+  - **Exit Code**: `0` (**PASS** — `Verified using v2 scheme: true`, `Number of signers: 1`)
 - **Alignment Verification** (`/opt/android/sdk/build-tools/36.0.0/zipalign -c -v 4 app/build/outputs/apk/debug/app-debug.apk`):
   - **Exit Code**: `0` (**PASS** — `Verification successful`)
 
